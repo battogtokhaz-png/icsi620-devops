@@ -1,0 +1,8 @@
+== A02: healthz header ==
+X-Content-Type-Options: nosniff
+Content-Security-Policy: default-src 'self'; frame-ancestors 'none'
+Referrer-Policy: no-referrer
+== A06: rate limit (limit=3) ==
+req1=201 req2=201 req3=201 req4=429 
+== Retry-After on 429 ==
+Retry-After: 60
