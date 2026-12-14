@@ -1,0 +1,16 @@
+rules:
+  - id: cancel-without-ownership-check
+    languages: [javascript]
+    severity: ERROR
+    message: "Цуцлахаас өмнө эзэмшлийг шалгаагүй (A01:2025, IDOR)"
+    metadata:
+      owasp: "A01:2025 - Broken Access Control"
+      cwe: "CWE-639: Authorization Bypass Through User-Controlled Key"
+    patterns:
+      - pattern: booking.cancel(...)
+      - pattern-not-inside: |
+          if (!authorize(...)) { ... }
+          ...
+      - pattern-not-inside: |
+          if (<... $R.userId !== $USER ...>) { ... }
+          ...
