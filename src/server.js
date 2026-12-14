@@ -59,7 +59,6 @@ export function createApp(options = {}) {
       if (req.method === 'POST' && cancel) {
         const r = booking.list().find(x => x.id === cancel[1]);
         if (!r) { return send(404, { code: 'RESERVATION_NOT_FOUND', message: 'Reservation not found' }); }
-        if (!authorize(user, 'reservation:cancel', r)) { return deny('reservation:cancel', r); }
         return send(200, booking.cancel(r.id));
       }
       return send(404, { code: 'ROUTE_NOT_FOUND', message: 'Route not found' });
