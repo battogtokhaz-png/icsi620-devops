@@ -1,0 +1,3 @@
+{"event":"access_denied","reason":"unauthenticated","user":null,"role":null,"action":"POST /reservations","resource":null,"at":"2026-12-14T07:04:03.154Z"}
+{"event":"access_denied","reason":"unauthenticated","user":null,"role":null,"action":"POST /reservations","resource":null,"at":"2026-12-14T07:04:03.167Z"}
+{"event":"access_denied","reason":"forbidden","user":"bob","role":"user","action":"reservation:cancel","resource":"R-1","at":"2026-12-14T07:04:03.184Z"}

@@ -1,0 +1,115 @@
+✔ overlap rejected; adjacent and different equipment accepted (18.826792ms)
+✔ cancelled reservation frees slot; cancellation idempotent (6.578958ms)
+✔ invalid interval, unavailable equipment and missing record (2.948917ms)
+✔ simultaneous identical requests: exactly one successful booking (5.001458ms)
+✖ токенгүй эсвэл буруу токентой хүсэлт → 401; /healthz нэвтрэлтгүй (15.538791ms)
+✖ userId-г body-оос биш токеноос авна (3.758709ms)
+✖ Bob Alice-ийн захиалгыг цуцлах → 403, захиалга active хэвээр (3.909041ms)
+✖ Alice өөрийнхөө захиалгыг цуцлах → 200; байхгүй захиалга → 404 (2.293875ms)
+✖ Bob-ийн жагсаалтад Alice-ийн захиалга харагдахгүй; admin бүгдийг харна (3.345167ms)
+✔ config: анхдагч 127.0.0.1:3000, орчны хувьсагчаар солигдоно (0.722459ms)
+✔ GET /healthz → 200 {status: ok} (16.395333ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 6
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.822792
+
+✖ failing tests:
+
+test at test/authz.test.js:24:1
+✖ токенгүй эсвэл буруу токентой хүсэлт → 401; /healthz нэвтрэлтгүй (15.538791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  400 !== 401
+  
+      at TestContext.<anonymous> (file:///Users/azzayabattogtokh/icsi620/labs/lesson3/icsi620-devops/test/authz.test.js:26:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/authz.test.js:32:1
+✖ userId-г body-оос биш токеноос авна (3.758709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'bob' !== 'alice'
+  
+      at TestContext.<anonymous> (file:///Users/azzayabattogtokh/icsi620/labs/lesson3/icsi620-devops/test/authz.test.js:36:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'bob',
+    expected: 'alice',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/authz.test.js:39:1
+✖ Bob Alice-ийн захиалгыг цуцлах → 403, захиалга active хэвээр (3.909041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 403
+  
+      at TestContext.<anonymous> (file:///Users/azzayabattogtokh/icsi620/labs/lesson3/icsi620-devops/test/authz.test.js:42:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 403,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/authz.test.js:47:1
+✖ Alice өөрийнхөө захиалгыг цуцлах → 200; байхгүй захиалга → 404 (2.293875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///Users/azzayabattogtokh/icsi620/labs/lesson3/icsi620-devops/test/authz.test.js:51:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test/authz.test.js:56:1
+✖ Bob-ийн жагсаалтад Alice-ийн захиалга харагдахгүй; admin бүгдийг харна (3.345167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'bob'
+  - ]
+  
+      at TestContext.<anonymous> (file:///Users/azzayabattogtokh/icsi620/labs/lesson3/icsi620-devops/test/authz.test.js:62:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'bob' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
