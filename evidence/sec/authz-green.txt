@@ -1,0 +1,23 @@
+✔ overlap rejected; adjacent and different equipment accepted (20.5605ms)
+✔ cancelled reservation frees slot; cancellation idempotent (5.518458ms)
+✔ invalid interval, unavailable equipment and missing record (2.391125ms)
+✔ simultaneous identical requests: exactly one successful booking (5.596709ms)
+{"event":"access_denied","reason":"unauthenticated","user":null,"role":null,"action":"POST /reservations","resource":null,"at":"2026-12-14T07:00:58.114Z"}
+{"event":"access_denied","reason":"unauthenticated","user":null,"role":null,"action":"GET /reservations","resource":null,"at":"2026-12-14T07:00:58.119Z"}
+{"event":"access_denied","reason":"unauthenticated","user":null,"role":null,"action":"POST /reservations","resource":null,"at":"2026-12-14T07:00:58.120Z"}
+✔ токенгүй эсвэл буруу токентой хүсэлт → 401; /healthz нэвтрэлтгүй (18.121375ms)
+✔ userId-г body-оос биш токеноос авна (5.139083ms)
+{"event":"access_denied","reason":"forbidden","user":"bob","role":"user","action":"reservation:cancel","resource":"R-1","at":"2026-12-14T07:00:58.129Z"}
+✔ Bob Alice-ийн захиалгыг цуцлах → 403, захиалга active хэвээр (2.604875ms)
+✔ Alice өөрийнхөө захиалгыг цуцлах → 200; байхгүй захиалга → 404 (2.28125ms)
+✔ Bob-ийн жагсаалтад Alice-ийн захиалга харагдахгүй; admin бүгдийг харна (3.664625ms)
+✔ config: анхдагч 127.0.0.1:3000, орчны хувьсагчаар солигдоно (0.630583ms)
+✔ GET /healthz → 200 {status: ok} (15.539458ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.319541

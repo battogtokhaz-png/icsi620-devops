@@ -1,0 +1,14 @@
+1) Токенгүй:
+401
+2) Буруу токен:
+401
+3) Alice үүсгэх (body-д userId=bob):
+{"code":"UNAUTHENTICATED","message":"Bearer token required"}
+4) Bob цуцлах R-1:
+{"code":"UNAUTHENTICATED","message":"Bearer token required"} 401
+5) Bob-ийн жагсаалт:
+{"code":"UNAUTHENTICATED","message":"Bearer token required"}
+6) Alice цуцлах R-1:
+{"code":"UNAUTHENTICATED","message":"Bearer token required"} 401
+7) /healthz токенгүй:
+{"status":"ok"} 200

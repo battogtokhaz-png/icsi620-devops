@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { createApp } from '../src/server.js';
 const input = (equipmentId='EQ-01',start='10:00',end='11:00') => ({equipmentId,userId:'U-01',startAt:`2026-10-05T${start}:00Z`,endAt:`2026-10-05T${end}:00Z`});
 async function fixture(t){
- const server=createApp(); await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ const server=createApp({authTokens:'admin:admin:admin-test-token-333'});const auth={Authorization:'Bearer admin-test-token-333'}; await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  t.after(()=>new Promise(resolve=>server.close(resolve)));
  const base=`http://127.0.0.1:${server.address().port}`;
- return async(path,body)=>{const r=await fetch(base+path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:r.status,data:await r.json()};};
+ return async(path,body)=>{const r=await fetch(base+path,body===undefined?{headers:auth}:{method:'POST',headers:{...auth,'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:r.status,data:await r.json()};};
 }
 test('overlap rejected; adjacent and different equipment accepted',async t=>{
  const request=await fixture(t);
