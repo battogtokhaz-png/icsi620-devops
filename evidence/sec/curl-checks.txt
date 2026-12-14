@@ -3,12 +3,12 @@
 2) Буруу токен:
 401
 3) Alice үүсгэх (body-д userId=bob):
-{"code":"UNAUTHENTICATED","message":"Bearer token required"}
+{"reservationId":"R-1","id":"R-1","equipmentId":"EQ-01","userId":"alice","startAt":"2026-10-05T10:00:00.000Z","endAt":"2026-10-05T11:00:00.000Z","status":"active"}
 4) Bob цуцлах R-1:
-{"code":"UNAUTHENTICATED","message":"Bearer token required"} 401
+{"code":"FORBIDDEN","message":"Not allowed"} 403
 5) Bob-ийн жагсаалт:
-{"code":"UNAUTHENTICATED","message":"Bearer token required"}
+[]
 6) Alice цуцлах R-1:
-{"code":"UNAUTHENTICATED","message":"Bearer token required"} 401
+{"id":"R-1","equipmentId":"EQ-01","userId":"alice","startAt":"2026-10-05T10:00:00.000Z","endAt":"2026-10-05T11:00:00.000Z","status":"cancelled"} 200
 7) /healthz токенгүй:
 {"status":"ok"} 200
