@@ -7,8 +7,17 @@ import { createNotificationService } from './notification.js';
 import { createBookingService, DomainError } from './booking.js';
 import { loadConfig } from './config.js';
 import { parseTokens, authenticate } from './auth.js';
-import { authorize, logDenied } from './authz.js';
+import { authorize as defaultAuthorize, logDenied } from './authz.js';
+import { createRateLimiter } from './ratelimit.js';
 const html = await readFile(new URL('./index.html', import.meta.url), 'utf8');
+
+// Засвар 1 (A02): бүх хариунд аюулгүй байдлын header.
+export const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': "default-src 'self'; frame-ancestors 'none'",
+  'Referrer-Policy': 'no-referrer',
+};
+
 async function readJson(req) {
   let size = 0; const chunks = [];
   for await (const chunk of req) {
@@ -20,20 +29,25 @@ async function readJson(req) {
   catch { throw new DomainError(400, 'INVALID_JSON', 'Invalid JSON body'); }
 }
 export function createApp(options = {}) {
-  // Токенууд кодонд биш, орчны хувьсагч AUTH_TOKENS-оос (тестэд options-оор).
   const users = parseTokens(options.authTokens ?? process.env.AUTH_TOKENS ?? '');
   const notification = createNotificationService();
   const booking = createBookingService({ getEquipment, notification });
+  const limiter = createRateLimiter({ limit: options.rateLimitPerMin ?? Number(process.env.RATE_LIMIT_PER_MIN ?? 20), now: options.now });
+  // Засвар 2 (A10): эрх шалгахад алдаа гарвал "нээлттэй" үлдэхгүй — fail closed (false → 403).
+  const policy = options.authorize ?? defaultAuthorize;
+  const authorize = (user, action, resource) => {
+    try { return policy(user, action, resource) === true; }
+    catch (err) { console.error(JSON.stringify({ event: 'authz_error', action, error: err.message })); return false; }
+  };
   return http.createServer(async (req, res) => {
     const send = (status, data) => { res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' }); res.end(JSON.stringify(data)); };
+    // Засвар 1 (A02): header-ийг хариу бичигдэхээс өмнө тавина.
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.setHeader(k, v);
     try {
       const path = new URL(req.url, 'http://localhost').pathname;
-      // ---- Нийтэд нээлттэй ----
       if (req.method === 'GET' && path === '/') { res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(html); }
       if (req.method === 'GET' && path === '/healthz') return send(200, { status: 'ok' });
       if (req.method === 'GET' && path === '/equipment') return send(200, listEquipment());
-
-      // ---- Энэнээс доош нэвтрэлт шаардлагатай ----
       const user = authenticate(req.headers.authorization, users);
       if (!user) {
         logDenied(null, `${req.method} ${path}`, null, 'unauthenticated');
@@ -41,7 +55,6 @@ export function createApp(options = {}) {
         return send(401, { code: 'UNAUTHENTICATED', message: 'Bearer token required' });
       }
       const deny = (action, resource) => { logDenied(user, action, resource); return send(403, { code: 'FORBIDDEN', message: 'Not allowed' }); };
-
       if (req.method === 'GET' && path === '/reservations')
         return send(200, booking.list().filter(r => authorize(user, 'reservation:read', r)));
       if (req.method === 'GET' && path === '/notifications') {
@@ -50,8 +63,14 @@ export function createApp(options = {}) {
       }
       if (req.method === 'POST' && path === '/reservations') {
         if (!authorize(user, 'reservation:create')) { return deny('reservation:create'); }
+        // Засвар 3 (A06/A07): нэг хэрэглэгчийн хүсэлтийг минутад хязгаарлана.
+        const quota = limiter.check(user.id);
+        if (!quota.allowed) {
+          logDenied(user, 'reservation:create', null, 'rate_limited');
+          res.setHeader('Retry-After', String(quota.retryAfterSeconds));
+          return send(429, { code: 'RATE_LIMITED', message: 'Too many reservation requests' });
+        }
         const body = await readJson(req);
-        // userId-г body-оос биш, баталгаажсан токеноос авна (A07/A01).
         const r = booking.create({ ...(body && typeof body === 'object' ? body : {}), userId: user.id });
         return send(201, { reservationId: r.id, ...r });
       }
@@ -65,7 +84,9 @@ export function createApp(options = {}) {
       return send(404, { code: 'ROUTE_NOT_FOUND', message: 'Route not found' });
     } catch (error) {
       if (error instanceof DomainError) return send(error.status, { code: error.code, message: error.message });
-      console.error(error); return send(500, { code: 'INTERNAL_ERROR', message: 'Internal error' });
+      // Засвар 2 (A10): дэлгэрэнгүйг (stack) зөвхөн серверийн лог руу, хэрэглэгчид ерөнхий хариу.
+      console.error(JSON.stringify({ event: 'unhandled_error', error: error?.message, stack: error?.stack }));
+      return send(500, { error: 'internal' });
     }
   });
 }

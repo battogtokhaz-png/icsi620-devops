@@ -28,6 +28,22 @@ jobs:
       - run: semgrep --test rules/
       - run: semgrep scan --config p/owasp-top-ten --config rules/ --error src/
 
+  dast:                       # Dynamic analysis: ажиллаж буй контейнерийг ZAP-аар шалгана
+    needs: [test, sast]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Image бүтээж контейнер асаах
+        run: |
+          docker build -t icsi620-booking:ci .
+          docker run -d --name app --network host \
+            -e AUTH_TOKENS="ci:user:$(openssl rand -hex 16)" icsi620-booking:ci
+          for i in $(seq 1 30); do curl -fs http://localhost:3000/healthz && break; sleep 1; done
+      - name: ZAP baseline (zap.conf-оор зассан дүрэм FAIL)
+        run: |
+          docker run --network host -v "$(pwd):/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:3000 -c zap.conf -I -r zap-ci.html
+
   build:
     needs: [test, sast]       # тест ба SAST хоёулаа ногоон бол л image бүтээнэ
     runs-on: ubuntu-latest
